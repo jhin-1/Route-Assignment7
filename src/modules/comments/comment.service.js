@@ -1,7 +1,7 @@
 import { userModel } from "../../database/models/user.model.js";
 import { postModel } from "../../database/models/post.model.js";
 import { commentModel } from "../../database/models/comment.model.js";
-import { sequelize } from "../../database/connection.js";
+import sequelize  from "sequelize";
 
 export const create_comments = async (comments) => {
     const createdComments = await commentModel.bulkCreate(comments);
@@ -38,37 +38,13 @@ export const find_or_create_comment = async (postId, userId, content) => {
     };
 };
 
-export const get_all_posts = async()=>{
-  const posts = await postModel.findAll({
-    attributes: ["id", "title"],
-    include: [
-        {
-            model: userModel,
-            attributes: ["id", "name"]
-        },
-        {
-            model: commentModel,
-            attributes: ["id", "content"]
+export const find_word_in_comments = async (word) => {
+    const comments = await commentModel.findAndCountAll({
+        where: {
+            content: {
+                [sequelize.Op.like]: `%${word}%`
+            }
         }
-    ]
-});
-    return posts;
-}
-
-export const all_posts = async () => {
-   const all_pasts = await postModel.findAll({
-        attributes: [
-        "id",
-        "title",
-        [sequelize.fn("COUNT", sequelize.col("Comments.id")), "commentsCount"]
-    ],
-        include: [
-        {
-            model: commentModel,
-            attributes: []
-        }
-    ],
-    group: ["Post.id"]
-   })
-    return all_pasts;
-}; 
+    });
+    return {comments: comments.rows, count: comments.count};
+};

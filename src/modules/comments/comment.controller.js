@@ -1,7 +1,7 @@
 // always use try catch for run from erorrs
 
 import { Router } from "express";
-import { create_comments ,update_comment, find_or_create_comment, all_posts} from "./comment.service.js";
+import { create_comments ,update_comment, find_or_create_comment, find_word_in_comments} from "./comment.service.js";
 const router = Router();
 
 
@@ -43,12 +43,16 @@ router.post("/find-or-create", async (req, res) => {
 });
 
 
-router.get("/all-posts", async (req, res) => {
-    try{
-        const allPosts =  await all_posts();
-        res.status(200).json({ message: "Posts fetched successfully", posts: allPosts });
-    }catch(error){
-        res.status(404).json({message:"Error fetching posts",error:error.message});
+router.get("/find-word", async (req, res) => {
+    try {
+        const { word } = req.query;
+        if (!word) {
+            return res.status(400).json({ message: "Word query parameter is required" });
+        }
+        const result = await find_word_in_comments(word);
+        res.status(200).json({message: "Comments fetched successfully",comments: result.comments,count: result.count});
+    } catch (error) {
+        res.status(400).json({message: "Error fetching comments",error: error.message});
     }
 });
 
